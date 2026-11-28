@@ -8,12 +8,37 @@ const auth = PieceAuth.SecretText({
   required: true,
 });
 
+const assetType = (required: boolean) => Property.StaticDropdown({
+  displayName: 'Asset type', required,
+  options: { options: ['midi', 'image', 'video'].map(value => ({ label: value, value })) },
+});
+
+const uploadAsset = createAction({
+  name: 'upload_asset', displayName: 'Import reference asset', description: 'Submit one separately priced import for an enabled type.', auth,
+  props: { type: assetType(true), url: Property.ShortText({ displayName: 'Public HTTPS file URL', required: true }),
+    name: Property.ShortText({ displayName: 'Display name', required: false }) },
+  async run(context) { return invoke(context.auth.secret_text, 'upload_asset', context.propsValue); },
+});
+const getAsset = createAction({
+  name: 'get_asset', displayName: 'Get reference asset', description: 'Read one owned asset for free.', auth,
+  props: { id: Property.ShortText({ displayName: 'Asset ID', required: true }) },
+  async run(context) { return invoke(context.auth.secret_text, 'get_asset', context.propsValue); },
+});
+const listAssets = createAction({
+  name: 'list_assets', displayName: 'List reference assets', description: 'Read a page of owned assets for free.', auth,
+  props: { type: assetType(false), page: Property.Number({ displayName: 'Page', required: false }),
+    page_size: Property.Number({ displayName: 'Page size', required: false }) },
+  async run(context) { return invoke(context.auth.secret_text, 'list_assets', context.propsValue); },
+});
+
 const generate = createAction({
   name: 'generate',
   displayName: 'Create song from idea',
   description: 'Submit one paid song generation. Save its task ID.',
   auth,
   props: {
+    asset_id: Property.ShortText({ displayName: 'Reference asset ID', required: false }),
+    asset_type: assetType(false),
     prompt: Property.LongText({ displayName: 'Music or lyrics idea', required: true }),
     model: Property.StaticDropdown({ displayName: 'Model', required: false, options: { options: ['acemusic-v1.1', 'acemusic-v1'].map(value => ({ label: value, value })) } }),
   },
@@ -149,6 +174,6 @@ export const acemusic = createPiece({
   authors: ['Ace Data Cloud'],
   minimumSupportedRelease: '0.92.2',
   auth,
-  actions: [generate, custom, upload, cover, mashup, lyrics, retrieve, batch, history],
+  actions: [uploadAsset, getAsset, listAssets, generate, custom, upload, cover, mashup, lyrics, retrieve, batch, history],
   triggers: [],
 });
