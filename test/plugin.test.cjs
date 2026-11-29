@@ -4,9 +4,9 @@ const { acemusic } = require('../dist/src/index.js');
 const { buildRequest } = require('../dist/src/client.js');
 const cases = require('./requests.json');
 
-test('all nine native actions and their wire contracts are available', () => {
+test('all native actions and their wire contracts are available', () => {
   const actions = acemusic.actions();
-  assert.equal(Object.keys(actions).length, 9);
+  assert.equal(Object.keys(actions).length, 12);
   for (const [name, [values, [endpoint, body]]] of Object.entries(cases)) {
     assert.ok(actions[name], name);
     assert.deepEqual(buildRequest(name, values), { endpoint, body });
