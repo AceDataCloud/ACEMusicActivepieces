@@ -25,6 +25,23 @@ test('native action queries only the original task and preserves partial results
   } finally { global.fetch = original; }
 });
 
+test('lyrics, asset reads and batch task reads preserve their distinct response shapes', async () => {
+  const replies = [
+    { success: true, data: { lyrics: 'A new song' } },
+    { id: 'owned-asset', type: 'midi' },
+    { items: [{ id: 'one', response: { status: 'pending' } }, { id: 'two', response: { status: 'failed' } }] },
+  ];
+  const expected = structuredClone(replies);
+  const original = global.fetch;
+  try {
+    global.fetch = async () => Response.json(replies.shift());
+    const auth = { secret_text: 'fixture' };
+    assert.deepEqual(await acemusic.actions().lyrics.run({ auth, propsValue: { prompt: 'A song' } }), expected[0]);
+    assert.deepEqual(await acemusic.actions().get_asset.run({ auth, propsValue: { id: 'owned-asset' } }), expected[1]);
+    assert.deepEqual(await acemusic.actions().batch.run({ auth, propsValue: { task_ids: 'one\ntwo' } }), expected[2]);
+  } finally { global.fetch = original; }
+});
+
 test('the bundled quickstart uses this release and keeps the original task ID', () => {
   const pkg = require('../package.json');
   const quickstart = require('../examples/acemusic-quickstart.json');

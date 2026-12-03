@@ -1,6 +1,6 @@
 {
   "name": "@acedatacloud/piece-acemusic",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "ACE Music songs, lyrics, reference tracks and tasks for Activepieces.",
   "type": "commonjs",
   "main": "./dist/src/index.js",
@@ -21,7 +21,6 @@
   "bugs": "https://github.com/AceDataCloud/ACEMusicActivepieces/issues",
   "license": "MIT",
   "dependencies": {
-    "@activepieces/pieces-common": "0.12.5",
     "@activepieces/pieces-framework": "0.32.0"
   },
   "devDependencies": {

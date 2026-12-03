@@ -1,0 +1,426 @@
+{
+  "logoSha256": "52deddfc87b9adf1a215e4c69395c65890701ce87a5c7c084cd91b684c46ba35",
+  "cases": [
+    {
+      "name": "submit_once",
+      "action": "generate",
+      "input": {
+        "prompt": "Spring"
+      },
+      "route": "/acemusic/audios",
+      "request": {
+        "action": "generate",
+        "custom": false,
+        "async": true,
+        "prompt": "Spring"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "ace-fixture-original"
+        }
+      },
+      "expected": {
+        "task_id": "ace-fixture-original"
+      },
+      "error": null
+    },
+    {
+      "name": "pending_original",
+      "action": "retrieve",
+      "input": {
+        "task_id": "ace-fixture-original"
+      },
+      "route": "/acemusic/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "ace-fixture-original"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "ace-fixture-original",
+          "finished_at": null,
+          "response": {
+            "status": "pending"
+          }
+        }
+      },
+      "expected": {
+        "id": "ace-fixture-original",
+        "finished_at": null,
+        "response": {
+          "status": "pending"
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "succeeded_original",
+      "action": "retrieve",
+      "input": {
+        "task_id": "ace-fixture-original"
+      },
+      "route": "/acemusic/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "ace-fixture-original"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "ace-fixture-original",
+          "finished_at": 12345,
+          "response": {
+            "status": "partial_failed",
+            "data": [
+              {
+                "audio_url": "https://example.test/one-track.mp3"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "id": "ace-fixture-original",
+        "finished_at": 12345,
+        "response": {
+          "status": "partial_failed",
+          "data": [
+            {
+              "audio_url": "https://example.test/one-track.mp3"
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "action_custom",
+      "action": "custom",
+      "input": {
+        "title": "Home",
+        "lyric": "Verse",
+        "style": "Folk"
+      },
+      "route": "/acemusic/audios",
+      "request": {
+        "action": "generate",
+        "custom": true,
+        "async": true,
+        "title": "Home",
+        "lyric": "Verse",
+        "style": "Folk"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "ace-custom"
+        }
+      },
+      "expected": {
+        "task_id": "ace-custom"
+      },
+      "error": null
+    },
+    {
+      "name": "action_upload",
+      "action": "upload",
+      "input": {
+        "audio_url": "https://example.com/song.mp3"
+      },
+      "route": "/acemusic/audios",
+      "request": {
+        "action": "upload",
+        "async": true,
+        "audio_url": "https://example.com/song.mp3"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "ace-upload"
+        }
+      },
+      "expected": {
+        "task_id": "ace-upload"
+      },
+      "error": null
+    },
+    {
+      "name": "action_cover",
+      "action": "cover",
+      "input": {
+        "audio_id": "a",
+        "lyric": "Verse",
+        "style": "Folk"
+      },
+      "route": "/acemusic/audios",
+      "request": {
+        "action": "cover",
+        "model": "acemusic-v1.1",
+        "async": true,
+        "audio_id": "a",
+        "lyric": "Verse",
+        "style": "Folk"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "ace-cover"
+        }
+      },
+      "expected": {
+        "task_id": "ace-cover"
+      },
+      "error": null
+    },
+    {
+      "name": "action_mashup",
+      "action": "mashup",
+      "input": {
+        "first_audio_id": "a",
+        "second_audio_id": "b",
+        "lyric": "Verse",
+        "style": "Folk",
+        "audio_influence": 50
+      },
+      "route": "/acemusic/audios",
+      "request": {
+        "action": "mashup",
+        "model": "acemusic-v1.1",
+        "async": true,
+        "mashup_audio_ids": [
+          "a",
+          "b"
+        ],
+        "lyric": "Verse",
+        "style": "Folk",
+        "audio_influence": 50
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "ace-mashup"
+        }
+      },
+      "expected": {
+        "task_id": "ace-mashup"
+      },
+      "error": null
+    },
+    {
+      "name": "action_lyrics",
+      "action": "lyrics",
+      "input": {
+        "prompt": "Home"
+      },
+      "route": "/acemusic/lyrics",
+      "request": {
+        "prompt": "Home"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "data": {
+            "lyrics": "fixture lyrics"
+          }
+        }
+      },
+      "expected": {
+        "success": true,
+        "data": {
+          "lyrics": "fixture lyrics"
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "action_batch",
+      "action": "batch",
+      "input": {
+        "task_ids": "a\nb"
+      },
+      "route": "/acemusic/tasks",
+      "request": {
+        "action": "retrieve_batch",
+        "ids": [
+          "a",
+          "b"
+        ]
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "a",
+              "response": {
+                "status": "pending"
+              }
+            },
+            {
+              "id": "b",
+              "response": {
+                "status": "failed"
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "items": [
+          {
+            "id": "a",
+            "response": {
+              "status": "pending"
+            }
+          },
+          {
+            "id": "b",
+            "response": {
+              "status": "failed"
+            }
+          }
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "action_history",
+      "action": "history",
+      "input": {
+        "page": 2,
+        "page_size": 10
+      },
+      "route": "/acemusic/tasks",
+      "request": {
+        "action": "list",
+        "page": 2,
+        "page_size": 10
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": []
+        }
+      },
+      "expected": {
+        "items": []
+      },
+      "error": null
+    },
+    {
+      "name": "action_upload_asset",
+      "action": "upload_asset",
+      "input": {
+        "type": "midi",
+        "url": "https://example.com/song.mid"
+      },
+      "route": "/acemusic/assets",
+      "request": {
+        "action": "upload",
+        "async": true,
+        "type": "midi",
+        "url": "https://example.com/song.mid"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "ace-asset-task"
+        }
+      },
+      "expected": {
+        "task_id": "ace-asset-task"
+      },
+      "error": null
+    },
+    {
+      "name": "action_get_asset",
+      "action": "get_asset",
+      "input": {
+        "id": "saved-asset"
+      },
+      "route": "/acemusic/assets",
+      "request": {
+        "action": "retrieve",
+        "id": "saved-asset"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "saved-asset",
+          "type": "midi"
+        }
+      },
+      "expected": {
+        "id": "saved-asset",
+        "type": "midi"
+      },
+      "error": null
+    },
+    {
+      "name": "action_list_assets",
+      "action": "list_assets",
+      "input": {
+        "type": "image",
+        "page": 2,
+        "page_size": 20
+      },
+      "route": "/acemusic/assets",
+      "request": {
+        "action": "retrieve",
+        "type": "image",
+        "page": 2,
+        "page_size": 20
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": []
+        }
+      },
+      "expected": {
+        "items": []
+      },
+      "error": null
+    },
+    {
+      "name": "rate_limit_once",
+      "action": "generate",
+      "input": {
+        "prompt": "Rate limit fixture"
+      },
+      "route": "/acemusic/audios",
+      "request": {
+        "action": "generate",
+        "custom": false,
+        "async": true,
+        "prompt": "Rate limit fixture"
+      },
+      "response": {
+        "status": 429,
+        "body": {
+          "error": "fixture private"
+        }
+      },
+      "expected": null,
+      "error": "HTTP 429"
+    },
+    {
+      "name": "empty_prompt",
+      "action": "generate",
+      "input": {
+        "prompt": " "
+      },
+      "route": "/acemusic/audios",
+      "request": null,
+      "response": {
+        "status": 200,
+        "body": null
+      },
+      "expected": null,
+      "error": "prompt is required"
+    }
+  ]
+}
